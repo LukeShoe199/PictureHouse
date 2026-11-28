@@ -505,6 +505,16 @@ body.player-open { overflow: hidden; }
 .ptop, .pctrl { padding-left: max(clamp(16px, 4vw, 48px), env(safe-area-inset-left, 0px)); padding-right: max(clamp(16px, 4vw, 48px), env(safe-area-inset-right, 0px)); }
 .pinfo { right: max(clamp(16px, 4vw, 48px), env(safe-area-inset-right, 0px)); }
 .player { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+/* Phones: once the controls hide, nothing covers a full-screen video, and
+   Chrome on Android (the Android app too) then hands it to a separate
+   "overlay" surface, which on some phones shows black while the sound plays
+   on (a tap brings the controls, and so the picture, back). A speck that is
+   practically invisible but not transparent stays on top of the video, so it
+   is never handed over. */
+@media (pointer: coarse) {
+  .player.idle::after { content: ""; position: absolute; right: 0; bottom: 0; width: 2px; height: 2px;
+    background: rgba(0, 0, 0, .04); pointer-events: none; z-index: 10; }
+}
 .ptxt { height: 44px; min-width: 44px; }
 .pbtn.on { color: var(--accent); }
 .pseek { position: absolute; top: 50%; width: min(30vw, 160px); aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%;

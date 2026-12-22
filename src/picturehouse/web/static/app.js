@@ -464,7 +464,7 @@ function heroHTML(list) {
   return `<section class="hero" aria-label="Featured">${img}<div class="hero-shade"></div>
     <div class="hero-body">
       <p class="eyebrow">${esc(eyebrow)}</p>
-      <h1 class="hero-title">${esc(title)}</h1>
+      <h1 class="hero-title" style="${fitW(title)}">${esc(title)}</h1>
       <p class="meta">${meta.filter(Boolean).map(x => `<span>${esc(x)}</span>`).join('')}</p>
       ${syn ? `<p class="hero-syn">${esc(syn)}</p>` : ''}
       <div class="actions">${actions}</div>
@@ -472,6 +472,9 @@ function heroHTML(list) {
     ${list.length > 1 ? `<div class="hero-dots">${list.map((x, i) => `<button class="dot ${i === S.feat ? 'on' : ''}" data-nav data-feat="${i}" aria-label="Show ${esc(x.type === 'film' ? x.it.title : x.sh.title)}"></button>`).join('')}</div>` : ''}
   </section>`;
 }
+
+/* The longest word's length, so a big title can shrink to fit it (app.css). */
+function fitW(title) { return `--w:${Math.min(24, Math.max(4, ...String(title || '').split(/[\s-]+/).map(w => w.length)))}`; }
 
 /* Grids */
 const SORTS = [['added', 'Recently added'], ['az', 'A–Z'], ['year', 'Year']];
@@ -569,7 +572,7 @@ VIEWS.item = {
       <div class="d-main ${poster ? '' : 'noposter'}">${poster}
         <div class="d-info">
           ${showLink}
-          <h1 class="d-title">${esc(it.title)}</h1>
+          <h1 class="d-title" style="${fitW(it.title)}">${esc(it.title)}</h1>
           <p class="meta">${metaSpans(meta)}</p>
           ${badges.length ? `<div class="badges">${badges.map(b => `<span class="badge">${esc(b)}</span>`).join('')}</div>` : ''}
           <div class="actions">${actions}</div>
@@ -613,17 +616,17 @@ VIEWS.show = {
     const eps = cur ? (cur.episodes || []).map((e, i) => {
       const pct = pctOf(e), done = e.progress && e.progress.completed, inProg = resumable(e);
       const unav = e.available === false;
-      const st = unav ? '<span class="st offline">Offline</span>' : done ? '<span class="st done">Watched</span>' : inProg ? `<span class="st">${Math.round(pct)}% watched</span>` : `<span class="st">${esc(fmtDur(e.duration))}</span>`;
+      const st = unav ? '<span class="st offline">Offline</span>' : done ? '<span class="st done">Watched</span>' : inProg ? `<span class="st">${Math.round(pct)}% watched</span>` : '<span class="st"></span>';
       return `<button class="ep${unav ? ' unav' : ''}" data-nav data-play="${e.id}" aria-label="${esc(join(epCode(e), e.title))}">
         <span class="n">${esc(e.episode != null ? e.episode : i + 1)}</span>
         <span class="thumb">${imgTag(e.art && e.art.thumb, epSeed(e), 'e')}${inProg ? `<span class="prog"><i style="width:${pct.toFixed(1)}%"></i></span>` : ''}</span>
-        <span class="t"><b>${esc(e.title)}</b><span>${esc(join(e.season != null ? `${seasonName(e.season)}, episode ${e.episode != null ? e.episode : i + 1}` : '', fmtDur(e.duration)))}</span></span>${st}</button>`;
+        <span class="t"><b>${esc(e.title)}</b><span>${esc(join(`Episode ${e.episode != null ? e.episode : i + 1}`, fmtDur(e.duration)))}</span></span>${st}</button>`;
     }).join('') : '';
     return `${backBtn()}
       <div class="d-back">${imgTag(sh.art && sh.art.backdrop, sh.title, 'b')}</div>
       <div class="d-main"><div class="d-poster">${imgTag(sh.art && sh.art.poster, sh.title, 'p')}</div>
         <div class="d-info">
-          <h1 class="d-title">${esc(sh.title)}</h1>
+          <h1 class="d-title" style="${fitW(sh.title)}">${esc(sh.title)}</h1>
           <p class="meta">${metaSpans([sh.year, sh.certification, genreText(sh.genres), pl(sh.seasons, 'season'), pl(sh.episodes, 'episode'), fmtRating(sh.rating)])}</p>
           <div class="actions">${actions}</div>
           ${sh.next_up ? `<p class="note">Up next: ${esc(join(epCode(sh.next_up), sh.next_up.title))}</p>` : ''}
@@ -650,7 +653,7 @@ VIEWS.album = {
       <div class="d-back">${imgTag(null, albumSeed(al), 'b')}</div>
       <div class="d-main"><div class="d-poster sq">${imgTag(al.art && al.art.poster, albumSeed(al), 's')}</div>
         <div class="d-info">
-          <h1 class="d-title">${esc(al.title)}</h1>
+          <h1 class="d-title" style="${fitW(al.title)}">${esc(al.title)}</h1>
           <p class="meta">${[al.artist, al.year, pl(al.tracks != null ? al.tracks : tracks.length, 'track'), fmtDur(al.duration)].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join('')}</p>
           <div class="actions">${tracks.length ? `<button class="btn primary" data-nav data-playall>${PLAY} Play album</button>` : ''}</div>
         </div>
@@ -755,7 +758,7 @@ VIEWS.library = {
         <option value="0"${l.kids ? '' : ' selected'}>${esc(kindLabel(l.kind))}</option><option value="1"${l.kids ? ' selected' : ''}>${esc(kid[1])}</option></select>`;
     };
     // Shown to: one tick per profile. Child profiles only ever see children's folders.
-    const shownCell = l => plist0.length < 2 ? '' : `<td><div class="shownto">${plist0.map(x => {
+    const shownCell = l => plist0.length < 2 ? '' : `<td data-l="Shown to"><div class="shownto">${plist0.map(x => {
       const blocked = x.child && !l.kids, on = !blocked && !(l.hidden_from || []).includes(x.id);
       return `<label class="${blocked ? 'blocked' : ''}" title="${blocked ? `${esc(x.name)} is a child profile: it only sees children's folders (and titles you approve on their pages)` : ''}"><input type="checkbox" data-nav data-showlib="${esc(l.name)}" data-prof="${x.id}"${on ? ' checked' : ''}${blocked || !admin ? ' disabled' : ''}> ${esc(x.name)}</label>`;
     }).join('')}</div></td>`;
@@ -764,12 +767,12 @@ VIEWS.library = {
         ? (l.last_scan_at ? `<span class="pill">Available</span>` : `<span class="pill quiet">Not scanned yet</span>`)
         : `<span class="pill off">Offline${l.unavailable_since ? ' since ' + esc(fmtWhen(l.unavailable_since)) : ''}</span>`;
       const confirming = L.confirm === l.name;
-      return `<tr><td>${esc(l.name)}</td><td class="mono">${esc(l.path)}</td><td>${typeCell(l)}</td>${shownCell(l)}
-        <td class="num">${fmtNum(l.items)}</td><td class="num">${esc(fmtBytes(l.bytes))}</td><td>${status}</td>
+      return `<tr><td>${esc(l.name)}</td><td class="mono">${esc(l.path)}</td><td data-l="Type">${typeCell(l)}</td>${shownCell(l)}
+        <td class="num" data-l="Items">${fmtNum(l.items)}</td><td class="num" data-l="Size">${esc(fmtBytes(l.bytes))}</td><td data-l="Status">${status}</td>
         <td class="num"><button class="rowbtn${confirming ? ' danger' : ''}" data-nav data-act="remove" data-lib="${esc(l.name)}">${confirming ? 'Confirm remove' : 'Remove'}</button></td></tr>`;
     }).join('');
     const table = d.libs.length
-      ? `<div class="panel tablewrap" style="padding-block:4px"><table><thead><tr><th>Name</th><th>Location</th><th>Type</th>${plist0.length < 2 ? '' : '<th>Shown to</th>'}<th style="text-align:right">Items</th><th style="text-align:right">Size</th><th>Status</th><th><span hidden>Actions</span></th></tr></thead><tbody>${rows}</tbody></table></div>`
+      ? `<div class="panel tablewrap" style="padding-block:4px"><table class="stack"><thead><tr><th>Name</th><th>Location</th><th>Type</th>${plist0.length < 2 ? '' : '<th>Shown to</th>'}<th style="text-align:right">Items</th><th style="text-align:right">Size</th><th>Status</th><th><span hidden>Actions</span></th></tr></thead><tbody>${rows}</tbody></table></div>`
       : `<div class="panel empty"><p>No folders yet. Add one to start building your library.</p>${L.adding ? '' : '<button class="btn primary small" data-nav data-act="add">Add folder</button>'}</div>`;
     const pf = (d.problems && d.problems.files) || [], plib = (d.problems && d.problems.libraries) || [];
     const paud = (d.problems && d.problems.audio) || [];
@@ -788,33 +791,34 @@ VIEWS.library = {
     const plist = (d.profiles && d.profiles.profiles) || [];
     const devProfile = x => x.via === 'dlna' ? '<span class="note">Everything (DLNA)</span>'
       : `<select data-nav data-devprof="${esc(x.address)}" aria-label="Profile for ${esc(x.name || x.address)}">${plist.map(p => `<option value="${p.id}"${p.id === x.profile_id ? ' selected' : ''}>${esc(p.name)}${p.child ? ' (child)' : ''}</option>`).join('')}</select>`;
-    const dev = (d.devices || []).map(x => `<tr><td>${esc(x.name || x.address)}</td><td>${x.via === 'dlna' ? 'DLNA' : x.via === 'web' ? 'Web browser' : esc(x.via)}</td>
-        <td class="mono">${esc(x.address)}</td><td>${devProfile(x)}</td><td class="ua" title="${esc(x.user_agent)}">${esc(x.user_agent || '—')}</td><td>${esc(relTime(x.last_seen))}</td></tr>`).join('');
+    const dev = (d.devices || []).map(x => `<tr><td>${esc(x.name || x.address)}</td><td data-l="Connects by">${x.via === 'dlna' ? 'DLNA' : x.via === 'web' ? 'Web browser' : esc(x.via)}</td>
+        <td class="mono" data-l="Address">${esc(x.address)}</td><td data-l="Profile">${devProfile(x)}</td><td class="ua" data-l="Software" title="${esc(x.user_agent)}">${esc(x.user_agent || '—')}</td><td data-l="Last seen">${esc(relTime(x.last_seen))}</td></tr>`).join('');
     const ro = d.admin && !d.admin._err && !d.admin.admin;
     return `${ro ? '<div class="viewonly">' : '<div>'}<div class="page-head"><div><h1>Library</h1><p>Folders, scans, matching and the devices on your network.</p></div></div>
+      <nav class="jump" aria-label="Library sections">${[['folders', 'Folders'], ['meta', 'Metadata'], ['appearance', 'Appearance'], ['profiles', 'Profiles'], ['dlna', 'TVs & DLNA'], ['phones', 'Phones'], ['devices', 'Devices']].map(([k, l]) => `<button class="chip" data-nav data-act="jump" data-to="${k}-sec">${esc(l)}</button>`).join('')}</nav>
       ${adminHTML(d.admin)}
       <div class="stats">${stats.map(([b, s]) => `<div class="stat"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('')}</div>
       <div class="panel scan"><div class="what"><b id="scanTitle">${esc(sc.title)}</b><span id="scanSub" style="color:var(--muted);font-size:13.5px">${esc(sc.sub)}</span><div class="bar"><i id="scanBar" style="width:${sc.pct}%"></i></div></div>
         <button class="btn primary small" id="rescan" data-nav data-act="scan-all" ${d.scan && d.scan.running ? 'disabled' : ''}>${d.scan && d.scan.running ? 'Scanning…' : 'Scan all folders'}</button></div>
-      <section class="sec"><div class="sec-head"><h2>Folders</h2>${L.adding || !d.libs.length ? '' : '<button class="link" data-nav data-act="add">Add folder</button>'}</div>
+      <section class="sec" id="folders-sec"><div class="sec-head"><h2>Folders</h2>${L.adding || !d.libs.length ? '' : '<button class="link" data-nav data-act="add">Add folder</button>'}</div>
         ${added}${addForm}${table}</section>
       <div class="two">
         <div class="panel" id="needs"><h3>Needs a match</h3>${needsHTML(d.unmatched)}</div>
         <div class="panel"><h3>Problems found in the last scan</h3>${problems || '<p class="note">No problems. Every folder was reachable and every file could be read.</p>'}</div>
       </div>
-      <section class="sec"><div class="sec-head"><h2>Online metadata</h2></div>${d.admin.admin ? metaPanelHTML(d.msettings, mst)
+      <section class="sec" id="meta-sec"><div class="sec-head"><h2>Online metadata</h2></div>${d.admin.admin ? metaPanelHTML(d.msettings, mst)
         : `<div class="panel"><p class="note">${esc(metaStatus(mst).pill)}. Keys and matching settings can be changed on the PC running PictureHouse${d.admin.pin_set ? ', or here after entering the admin PIN above' : ''}.</p></div>`}</section>
       <section class="sec" id="appearance-sec"><div class="sec-head"><h2>Appearance</h2></div>${appearanceHTML(d.themes, d.admin.admin)}</section>
       <section class="sec" id="profiles-sec"><div class="sec-head"><h2>Profiles</h2></div>${profilesHTML(d.profiles, d.admin.admin, d.libs)}</section>
-      <section class="sec"><div class="sec-head"><h2>DLNA</h2></div>
+      <section class="sec" id="dlna-sec"><div class="sec-head"><h2>TVs &amp; DLNA</h2></div>
         <div class="panel">${dlna.enabled
           ? `${(dlna.addresses || []).length ? `<ul class="addrs">${dlna.addresses.map(a => `<li>${esc(a)}</li>`).join('')}</ul>` : ''}<p class="note">TVs and apps such as VLC find this server automatically as “${esc(name)}”.</p>`
           : '<p class="note">DLNA is off on this server, so TVs will not see it. Restart the server with DLNA enabled to share to TVs and apps such as VLC.</p>'}</div>
         ${streamingHTML(d.ssettings, d.status)}</section>
       <section class="sec" id="phones-sec"><div class="sec-head"><h2>Phones &amp; tablets</h2></div>${androidHTML(d.status)}${phonesHTML(d.status)}</section>
-      <section class="sec"><div class="sec-head"><h2>Devices on your network</h2></div>
+      <section class="sec" id="devices-sec"><div class="sec-head"><h2>Devices on your network</h2></div>
         ${!d.devices ? '<div class="panel"><p class="note">The device list is shown on the PC running PictureHouse, or here after entering the admin PIN.</p></div>'
-          : d.devices.length ? `<div class="panel tablewrap" style="padding-block:4px"><table><thead><tr><th>Device</th><th>Connects by</th><th>Address</th><th>Profile</th><th>Software</th><th>Last seen</th></tr></thead><tbody>${dev}</tbody></table></div>`
+          : d.devices.length ? `<div class="panel tablewrap" style="padding-block:4px"><table class="stack"><thead><tr><th>Device</th><th>Connects by</th><th>Address</th><th>Profile</th><th>Software</th><th>Last seen</th></tr></thead><tbody>${dev}</tbody></table></div>`
           : '<div class="panel"><p class="note">No devices seen yet. Browsers and TVs appear here once they connect.</p></div>'}</section></div>`;
   }
 };
@@ -943,7 +947,7 @@ function profilesHTML(p, admin, libs) {
         <button class="rowbtn${confirming ? ' danger' : ''}" data-nav data-act="prof-remove" data-id="${x.id}">${confirming ? 'Confirm remove' : 'Remove'}</button>`}</td></tr>`;
   }).join('');
   return `<div class="panel">${intro}
-      <div class="tablewrap profiles"><table><thead><tr><th>Profile</th><th>Kind</th><th><span hidden>Actions</span></th></tr></thead><tbody>${rows}</tbody></table></div>
+      <div class="tablewrap profiles"><table class="stack"><thead><tr><th>Profile</th><th>Kind</th><th><span hidden>Actions</span></th></tr></thead><tbody>${rows}</tbody></table></div>
       <form class="form" id="profadd" novalidate autocomplete="off" style="margin-top:12px">
         <label class="field">New profile<input name="name" maxlength="40" placeholder="e.g. Sam" data-nav></label>
         <label class="check"><input type="checkbox" name="child" data-nav> Child profile</label>
@@ -1608,6 +1612,8 @@ window.addEventListener('popstate', () => route({ focusFirst: true }));
 function renderDevBtn() {
   const s = C.ready ? castSession() : null;
   const where = s ? castDevice() : P && !P.cast && airWireless() ? 'AirPlay' : 'This browser';
+  $('#devbtn').classList.toggle('away', where !== 'This browser');
+  $('#devbtn').setAttribute('aria-label', `Play to: ${where}`);
   $('#devbtn').innerHTML = `${ico('cast')}<span>Play to</span><strong>${esc(where)}</strong>`;
 }
 /* The https:// address on the same network as the one this page was opened on, if there is one. */
@@ -1879,7 +1885,7 @@ async function openPlayer(id, from) {
     // Without ?audio= the server's HLS encoder takes the first audio stream; ask for the default-flagged one when it isn't first.
     p.audFirst = auds[0] ? auds[0].index : null;
     p.audSel = auds[p.aud] && auds[p.aud].index !== p.audFirst ? auds[p.aud].index : null;
-    $('#psubv').textContent = p.subs[0]; $('#paudv').textContent = p.auds[p.aud];
+    $('#paudv').textContent = p.auds[p.aud];
     const start = from != null ? +from : resumable(it) && (!it.duration || it.progress.position < it.duration * 0.98) ? it.progress.position : 0;
     if (castSession()) await startCasting(start);
     else await loadAt(start);
@@ -2063,7 +2069,7 @@ function updateInfo() {
     <dt>Seeking</dt><dd>${esc(p.cast ? (p.cast.isStream ? 'The stream restarts at the new position' : 'Native on the Chromecast') : HOW[p.how] || '—')}</dd>
     <dt>URL</dt><dd>${esc(url || '—')}</dd>
     ${it.file ? `<dt>File</dt><dd>${esc(it.file)}</dd>` : ''}
-    <dt>Subtitles</dt><dd>${esc((p.subs || ['Off'])[p.sub])} (coming soon)</dd>
+    <dt>Subtitles</dt><dd>${(p.subs || []).length > 1 ? 'In the file, but PictureHouse can\'t show them yet' : 'None'}</dd>
     <dt>Audio</dt><dd>${esc((p.auds || ['Default'])[p.aud])}${esc(audioNote)}</dd>`;
 }
 function saveProgress(final) {
@@ -2612,7 +2618,6 @@ document.addEventListener('click', e => {
   else if (t.id === 'pback') seekTo(curPos() - 10);
   else if (t.id === 'pfwd') seekTo(curPos() + 30);
   else if (t.id === 'pfs') toggleFullscreen();
-  else if (t.id === 'psub') { p.sub = (p.sub + 1) % p.subs.length; $('#psubv').textContent = p.subs[p.sub]; updateInfo(); }
   else if (t.id === 'paud') cycleAudio();
   else if (t.id === 'pair') { try { V.webkitShowPlaybackTargetPicker(); } catch (er) { toast('AirPlay is not available'); } }
   else if (t.id === 'pcastbtn') requestCast();
@@ -2740,6 +2745,7 @@ async function act(name, btn) {
   if (name === 'browse-close') { closeBrowser(); return; }
   if (name === 'browse-use') { useBrowsedFolder(); return; }
   if (name === 'cancel-add') { L.adding = false; redraw('[data-act="add"]'); return; }
+  if (name === 'jump') { const s = $('#' + btn.dataset.to); if (s) { s.scrollIntoView({ block: 'start' }); const f = s.querySelector('[data-nav]'); if (f) f.focus({ preventScroll: true }); } return; }
   if (name === 'dismiss-added') { L.justAdded = null; redraw('[data-act="add"]'); return; }
   if (name === 'scan-all') { startScan(null); return; }
   if (name === 'pin-remove' || name === 'admin-logout') {

@@ -104,7 +104,9 @@ def sized(art: str | None, w: int) -> str | None:
 def page(name: str, title: str, body: str, *, back: tuple[str, str] | None = None,
          status: int = 200, who: str | None = None) -> HTMLResponse:  # fmt: skip
     """``who``: this device's profile, shown as a link to change it."""
-    sections = SECTIONS + ([(f"&#9786; {e(who)}", "/lite/profiles")] if who else [])
+    sections = SECTIONS + (
+        [(f'<span class="av">{e(who[:1].upper())}</span>{e(who)}', "/lite/profiles")] if who else []
+    )
     nav = "".join(f'<a href="{h}">{label}</a>' for label, h in sections)
     crumb = f'<a class="back" href="{url(back[1])}">&lsaquo; {e(back[0])}</a>' if back else ""
     html = f"""<!DOCTYPE html>
@@ -158,7 +160,10 @@ def item_card(it: dict, *, shape: str = "p") -> str:
     pct = 0.0
     if prog and not prog["completed"] and it.get("duration"):
         pct = min(100.0, prog["position"] / it["duration"] * 100)
-    art = sized(it["art"].get("thumb" if shape == "l" else "poster"), 360 if shape == "l" else 240)
+    # Home videos have no poster: a frame from the video stands in.
+    which = "thumb" if shape == "l" or it["kind"] == "home_video" else "poster"
+    art = it["art"].get(which)
+    art = sized(art, 360 if shape == "l" else 240)
     return card(f"/lite/item/{it['id']}", episode_label(it), str(sub), art, shape=shape, pct=pct)
 
 
@@ -237,11 +242,7 @@ def router(svc, api, profiles=None) -> APIRouter:
     def home():
         cont = call(api.continue_watching, limit=12, audiobooks=False)["items"]
         recent = call(api.recent, limit=12)["items"]
-        body = (
-            '<div class="secs">'
-            + "".join(f'<a class="btn big" href="{h}">{label}</a>' for label, h in SECTIONS)
-            + "</div>"
-        )
+        body = ""  # the sections are in the bar above
         if cont:
             body += "<h2>Continue watching</h2>" + grid([item_card(i, shape="l") for i in cont])
         body += "<h2>Recently added</h2>" + grid([item_card(i) for i in recent])

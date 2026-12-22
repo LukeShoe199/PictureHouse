@@ -54,7 +54,7 @@ h2 { font-weight: 600; font-size: 1.4rem; color: rgba(235, 235, 245, .82); margi
 .card.f.on .art::after { opacity: 1; }
 .cap { padding: .75rem .15rem 0; transition: transform .22s cubic-bezier(.2, .8, .2, 1); }
 .cap b { color: rgba(235, 235, 245, .7); font-weight: 600; }
-.cap span { color: rgba(235, 235, 245, .42); }
+.cap span { color: rgba(235, 235, 245, .6); }
 .card.f.on .cap { transform: translateY(.9rem); }
 .card.f.on .cap b { color: #fff; }
 .row { padding-top: 1.6rem; padding-bottom: 2.4rem; }

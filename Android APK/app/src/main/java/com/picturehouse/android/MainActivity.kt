@@ -32,6 +32,7 @@ import android.webkit.WebViewClient
 import android.widget.Button
 import android.widget.EditText
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.ScrollView
@@ -271,7 +272,7 @@ class MainActivity : Activity() {
         fun changeServer() {
             main.post {
                 prefs.edit().remove(KEY_SERVER).apply()
-                showConnect("Looking for PictureHouse on your Wi-Fiâ€¦")
+                showConnect("Looking for PictureHouse on your Wi-Fi…")
                 startSearch(keepMessage = true)
             }
         }
@@ -310,20 +311,10 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER_HORIZONTAL
             setPadding(pad, dp(48), pad, pad)
         }
-        val logo = TextView(this).apply {
-            text = "PH"
-            gravity = Gravity.CENTER
-            setTextColor(color(R.color.ink))
-            setTypeface(typeface, Typeface.BOLD)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 26f)
-            background = GradientDrawable().apply {
-                cornerRadius = dp(18).toFloat()
-                setColor(color(R.color.accent))
-            }
-        }
+        val logo = ImageView(this).apply { setImageResource(R.mipmap.ic_launcher) }
         column.addView(logo, LinearLayout.LayoutParams(dp(72), dp(72)).apply { bottomMargin = dp(16) })
         column.addView(label("PictureHouse", 24f, R.color.fg, bold = true))
-        status = label("Looking for PictureHouse on your Wi-Fiâ€¦", 15f, R.color.muted).apply {
+        status = label("Looking for PictureHouse on your Wi-Fi…", 15f, R.color.muted).apply {
             gravity = Gravity.CENTER
             setPadding(0, dp(8), 0, dp(16))
         }
@@ -377,7 +368,7 @@ class MainActivity : Activity() {
     private fun startSearch(keepMessage: Boolean = false) {
         connect.visibility = View.VISIBLE
         web.visibility = View.GONE
-        if (!keepMessage) status.text = "Looking for PictureHouse on your Wi-Fiâ€¦"
+        if (!keepMessage) status.text = "Looking for PictureHouse on your Wi-Fi…"
         spinner.visibility = View.VISIBLE
         foundList.removeAllViews()
         Thread {
@@ -415,7 +406,7 @@ class MainActivity : Activity() {
     }
 
     private fun tryServer(base: String, fromSaved: Boolean) {
-        status.text = "Connecting to ${base.removePrefix("http://").trimEnd('/')}â€¦"
+        status.text = "Connecting to ${base.removePrefix("http://").trimEnd('/')}…"
         spinner.visibility = View.VISIBLE
         Thread {
             val name = Discovery.status(base)

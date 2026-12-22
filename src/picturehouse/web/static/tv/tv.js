@@ -153,9 +153,16 @@ function reveal(el) {
   }
   var sc = el.closest('.scroller');
   if (sc) {
+    // In a row, bring its heading into view too, not just the cards.
+    var head = row && row.previousElementSibling;
     var er = el.getBoundingClientRect(), sr = sc.getBoundingClientRect();
-    var topPad = sr.height * 0.18, botPad = sr.height * 0.12;
-    if (er.top < sr.top + topPad) sc.scrollTop -= sr.top + topPad - er.top;
+    var top = head && head.tagName === 'H2' ? head.getBoundingClientRect().top : er.top;
+    var topPad = sr.height * (top === er.top ? 0.18 : 0.06), botPad = sr.height * 0.12;
+    if (top !== er.top) {
+      // Rows: line the heading up under the top bar, so no other row is cut
+      // in half behind it (unless it all fits below the banner already).
+      if (sc.scrollTop > 0 || er.bottom > sr.bottom - botPad) sc.scrollTop += top - sr.top - topPad;
+    } else if (top < sr.top + topPad) sc.scrollTop -= sr.top + topPad - top;
     else if (er.bottom > sr.bottom - botPad) sc.scrollTop += er.bottom - sr.bottom + botPad;
     if (sc.scrollTop < 40) sc.scrollTop = 0;
   }

@@ -62,7 +62,7 @@ if(!ok)location.replace("/lite/");})();</script>
     </div>
   </header>
   <div id="view" aria-live="polite"></div>
-  <p class="hint">Remote-ready: use <kbd>←</kbd><kbd>↑</kbd><kbd>→</kbd><kbd>↓</kbd> to move, <kbd>Enter</kbd> to select, <kbd>Esc</kbd> to go back.</p>
+  <p class="hint">Keyboard: <kbd>←</kbd><kbd>↑</kbd><kbd>→</kbd><kbd>↓</kbd> to move, <kbd>Enter</kbd> to select, <kbd>Esc</kbd> to go back.</p>
 </main>
 
 <div class="player paused" id="player" hidden role="dialog" aria-label="Player">
@@ -79,7 +79,7 @@ if(!ok)location.replace("/lite/");})();</script>
     <button class="pbtn" id="pclose" data-nav aria-label="Close player"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
     <div class="pt"><b id="ptitle"></b><span id="pdev"></span></div>
   </div>
-  <div class="pinfo" id="pinfo" hidden><h3>Playback info</h3><dl class="kv" id="pinfobody"></dl><p class="note" id="pinfonote">Subtitle selection is coming soon: picking one does not change the stream yet.</p></div>
+  <div class="pinfo" id="pinfo" hidden><h3>Playback info</h3><dl class="kv" id="pinfobody"></dl></div>
   <div class="pctrl">
     <div class="scrub"><span id="pcur">0:00</span><input type="range" id="pscrub" min="0" max="100" step="1" value="0" aria-label="Position" data-nav><span id="ptot">0:00</span></div>
     <div class="pbar">
@@ -87,7 +87,6 @@ if(!ok)location.replace("/lite/");})();</script>
       <button class="pbtn big" id="pplay" data-nav aria-label="Play"></button>
       <button class="pbtn" id="pfwd" data-nav aria-label="Forward 30 seconds"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg></button>
       <span class="grow"></span>
-      <button class="ptxt" id="psub" data-nav>Subtitles <small id="psubv">Off</small></button>
       <button class="ptxt" id="paud" data-nav>Audio <small id="paudv">Default</small></button>
       <button class="ptxt" id="pext" data-nav hidden title="Play in VLC or another app (they can cast to a Chromecast)">Open in app…</button>
       <button class="ptxt" id="pinf" data-nav aria-expanded="false">Info</button>

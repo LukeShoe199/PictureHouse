@@ -30,7 +30,7 @@
 }
 @media (max-width: 760px) {
   /* The search / "Play to" row floats over the top of the page as well. */
-  :root { --ph-main-top: calc(env(safe-area-inset-top, 0px) + 116px); --ph-hero-pull: var(--ph-main-top); }
+  :root { --ph-main-top: calc(env(safe-area-inset-top, 0px) + 68px); --ph-hero-pull: var(--ph-main-top); }
   .main { position: relative; padding-top: var(--ph-main-top); }
   .top { position: absolute; z-index: 16; top: calc(env(safe-area-inset-top, 0px) + 12px); left: var(--gut); right: var(--gut); padding: 0; }
   .rail { left: 12px; right: 12px; bottom: calc(env(safe-area-inset-bottom, 0px) + 10px); padding: 4px;

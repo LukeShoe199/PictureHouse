@@ -103,7 +103,7 @@ progress bar, primary button and active tab at once.
 | `color.line` | color | Borders and dividers | `#243041` | yes |
 | `color.text` | color | Main text | `#eef1f4` | yes |
 | `color.text-muted` | color | Secondary text | `#93a0b0` | yes |
-| `color.text-faint` | color | Hints, table headings | `#5f6b7a` |  |
+| `color.text-faint` | color | Hints, table headings | `#7c899a` |  |
 | `color.accent` | color | Highlights: focus, progress, primary buttons, active tab | `#f2b33d` | yes |
 | `color.on-accent` | color | Text on the accent colour | `#1b1305` | yes |
 | `color.good` | color | OK / online / done | `#5fc48b` |  |

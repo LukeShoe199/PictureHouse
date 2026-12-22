@@ -55,7 +55,7 @@ TOKENS: dict[str, Token] = {
     "color.line": Token("--line", "color", "#243041", "Borders and dividers", tv=True),
     "color.text": Token("--fg", "color", "#eef1f4", "Main text", tv=True),
     "color.text-muted": Token("--muted", "color", "#93a0b0", "Secondary text", tv=True),
-    "color.text-faint": Token("--faint", "color", "#5f6b7a", "Hints, table headings"),
+    "color.text-faint": Token("--faint", "color", "#7c899a", "Hints, table headings"),
     "color.accent": Token("--accent", "color", "#f2b33d",
                           "Highlights: focus, progress, primary buttons, active tab", tv=True),
     "color.on-accent": Token("--accent-ink", "color", "#1b1305", "Text on the accent colour", tv=True),

@@ -16,15 +16,16 @@ h2 { font-size: 19px; margin: 26px 0 10px; }
 .bar a { display: inline-block; padding: 14px 10px; color: #eef1f4; font-weight: 600; }
 .bar .logo { padding: 10px 14px 10px 4px; vertical-align: middle; }
 .bar .logo .mark { width: 26px; height: 26px; display: block; }
+.bar .av { display: inline-block; width: 24px; height: 24px; margin-right: 7px; border-radius: 12px; background: #f2b33d;
+  color: #1b1305; font-size: 13px; line-height: 24px; text-align: center; }
 .main { padding: 10px 16px 24px; }
 .back { display: inline-block; padding: 6px 0; color: #93a0b0; }
-.foot { padding: 16px; color: #5f6b7a; font-size: 13px; border-top: 1px solid #243041; margin: 0; }
+.foot { padding: 16px; color: #7c899a; font-size: 13px; border-top: 1px solid #243041; margin: 0; }
 
 .btn { display: inline-block; padding: 9px 16px; margin: 0 6px 6px 0; border-radius: 8px;
   background: #19212c; border: 1px solid #243041; color: #eef1f4; font-weight: 600; }
 .btn.primary { background: #f2b33d; border-color: #f2b33d; color: #1b1305; }
 .btn.big { padding: 14px 22px; font-size: 18px; }
-.secs { margin: 6px 0 4px; }
 .pg { margin: 18px 0 0; }
 .pg .dim { margin-right: 10px; }
 
